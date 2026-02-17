@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AM Profit Game</title>
+    <style>
+        body { background: radial-gradient(circle, #0d1b2a 0%, #000814 100%); color: #fff; text-align: center; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
+        .balance-box { background: rgba(255, 215, 0, 0.1); border: 2px solid #ffd700; padding: 15px; border-radius: 15px; display: inline-block; margin-top: 50px; }
+        #user-balance { font-size: 28px; color: #ffd700; font-weight: bold; }
+        .wheel-container { position: relative; width: 280px; height: 280px; margin: 30px auto; }
+        #wheel { width: 100%; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .spin-btn { padding: 15px 40px; font-size: 20px; background: linear-gradient(45deg, #ffd700, #b8860b); border: none; border-radius: 50px; cursor: pointer; font-weight: bold; }
+        #withdraw-btn { position: fixed; top: 15px; right: 15px; background: #0072ff; color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: bold; cursor: pointer; }
+        #claim-section { margin-top: 20px; display: none; }
+        .claim-btn { display: inline-block; padding: 15px 30px; background: #00ffcc; color: #000; text-decoration: none; border-radius: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <button id="withdraw-btn" onclick="checkWithdraw()">Withdraw</button>
+    
+    <div class="balance-box">
+        <div>💎 Current Balance</div>
+        $<span id="user-balance">0.0000</span>
+        <div style="font-size: 10px; color: #00ffcc;">Min Withdraw: $0.01</div>
+    </div>
+
+    <div class="wheel-container">
+        <img id="wheel" src="https://i.ibb.co.com/mF4f1c55/21560-removebg-preview.png" alt="Wheel">
+    </div>
+
+    <button id="spin-button" class="spin-btn" onclick="startSpin()">SPIN & EARN</button>
+
+    <div id="claim-section">
+        <h3 id="win-text" style="color: #ffd700;"></h3>
+        <a href="" id="dynamic-ad-link" target="_blank" class="claim-btn" onclick="addBalance()">CLAIM PROFIT</a>
+    </div>
+
+    <script>
+        let currentBalance = parseFloat(localStorage.getItem('am_balance')) || 0.0000;
+        document.getElementById('user-balance').innerText = currentBalance.toFixed(4);
+        let lastWin = 0;
+
+        // আপনার ৩টি আলাদা Adsterra লিঙ্ক এখানে বসান
+        const prizes = [
+            { val: 0.0030, weight: 60, ad: "LINK_1" },
+            { val: 0.0050, weight: 30, ad: "LINK_2" },
+            { val: 0.0090, weight: 10, ad: "LINK_3" }
+        ];
+
+        function startSpin() {
+            document.getElementById('spin-button').style.display = 'none';
+            document.getElementById('claim-section').style.display = 'none';
+            const deg = Math.floor(Math.random() * 360) + 3600;
+            document.getElementById('wheel').style.transform = `rotate(${deg}deg)`;
+            
+            setTimeout(() => {
+                let r = Math.random() * 100;
+                let prize = r < 60 ? prizes[0] : (r < 90 ? prizes[1] : prizes[2]);
+                
+                lastWin = prize.val;
+                document.getElementById('win-text').innerText = "Congratulations! You Won $" + lastWin.toFixed(4);
+                document.getElementById('dynamic-ad-link').href = prize.ad;
+                document.getElementById('claim-section').style.display = 'block';
+            }, 4000);
+        }
+
+        function addBalance() {
+            currentBalance += lastWin;
+            localStorage.setItem('am_balance', currentBalance);
+            setTimeout(() => { location.reload(); }, 500);
+        }
+
+        // --- উইথড্র সিস্টেম (মিনিমাম $0.01) ---
+        function checkWithdraw() {
+            if (currentBalance >= 0.01) {
+                let withdrawAmount = currentBalance.toFixed(4);
+                
+                // ব্যালেন্স জিরো করে দেওয়া
+                currentBalance = 0;
+                localStorage.setItem('am_balance', 0);
+                document.getElementById('user-balance').innerText = "0.0000";
+
+                alert("উইথড্র রিকোয়েস্ট পাঠানো হচ্ছে! আপনার বর্তমান ব্যালেন্স ০ করা হয়েছে।");
+                
+                // আপনার টেলিগ্রাম বটে মেসেজসহ পাঠানো
+                window.location.href = "https://t.me/AMProfitOfficial_bot?text=I_want_to_withdraw_$" + withdrawAmount;
+            } else {
+                alert("টাকা তুলতে কমপক্ষে $0.01 লাগবে। আপনার আছে: $" + currentBalance.toFixed(4));
+            }
+        }
+    </script>
+</body>
+</html>
